@@ -1,0 +1,20 @@
+body.login-page {
+    background-image: url("/static/images/wallpaper.jpg");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+.login-box {
+    background: rgba(255,255,255,0.95);
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+}
+
+#workorder-table {
+    width: 100% !important;
+}
+.tabulator {
+    width: 100% !important;
+}

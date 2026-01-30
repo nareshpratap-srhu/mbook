@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage Users{% endblock %}
+
+{% block body %}
+<div class="wrapper">
+
+<div class="content-wrapper">
+
+    <section class="content-header">
+        <div class="container-fluid">
+            <h3>User Management</h3>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+
+            <div class="card">
+                <div class="card-body table-responsive">
+
+                    <table id="userTable" class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td></td>
+                                <td>{{ user.full_name }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.phone }}</td>
+                                <td>{{ user.department.name }}</td>
+                                <td>{{ user.designation.title }}</td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-info edit-btn" data-id="{{ user.id }}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    
+                                    <button class="btn btn-sm btn-warning reset-btn"
+                                            data-id="{{ user.id }}"
+                                            data-name="{{ user.full_name }}">
+                                        <i class="fas fa-key"></i>
+                                    </button>
+                                    
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <button class="btn btn-primary mt-3" data-toggle="modal" data-target="#addUserModal">
+                        <i class="fas fa-user-plus"></i> Add User
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="modal fade" id="addUserModal"> 
+        <div class="modal-dialog modal-l"> 
+            <div class="modal-content"> 
+                <div class="modal-header"> 
+                    <h5 class="modal-title">Create User</h5> <button type="button" class="close" data-dismiss="modal">&times;</button>
+                 </div>
+                 <div id="formAlert" class="alert d-none"></div>
+
+                 <form method="post" id="userForm"> 
+                    {% csrf_token %} 
+                    <input type="hidden" id="user_id" name="user_id">
+                    <div class="modal-body"> 
+                        <div class="row mt-2 align-items-center">
+                        <label class="col-md-4 col-form-label">Full Name:</label>
+                        <div class="col-md-8">
+                            {{ form.full_name }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2 align-items-center">
+                        <label class="col-md-4 col-form-label">Email:</label>
+                        <div class="col-md-8">
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2 align-items-center">
+                        <label class="col-md-4 col-form-label">Phone:</label>
+                        <div class="col-md-8">
+                            {{ form.phone }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2 align-items-center">
+                        <label class="col-md-4 col-form-label">Department:</label>
+                        <div class="col-md-8">
+                            <input type="text" name="department_name" class="form-control" list="dept_list" required>
+                            <datalist id="dept_list">
+                                {% for dept in departments %}
+                                    <option value="{{ dept }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2 align-items-center">
+                        <label class="col-md-4 col-form-label">Designation:</label>
+                        <div class="col-md-8">
+                            <input type="text" name="designation_name" class="form-control" list="desig_list" required>
+                            <datalist id="desig_list">
+                                {% for desig in designations %}
+                                    <option value="{{ desig }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2 align-items-center">
+                        <label class="col-md-4 col-form-label">Is Active:</label>
+                        <div class="col-md-8">
+                            {{ form.is_active }}
+                        </div>
+                    </div> 
+
+                     <div class="modal-footer"> 
+                        <button type="submit" class="btn btn-success"> 
+                            <i class="fas fa-save"></i> Save User 
+                        </button> 
+                    </div>
+                </form> 
+            </div> 
+        </div> 
+    </div>
+
+</div>
+</div>
+{% block extra_js %}
+<script src="{% static 'js/manageUsers.js' %}"></script>
+{% endblock %}
+
+{% endblock %}

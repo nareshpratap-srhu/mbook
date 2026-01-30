@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+ {% block extra_css %}
+   <style>
+/* Parent div must be position-relative (you already did this) */
+.toggle-password {
+    position: absolute;
+    right: 12px;          /* distance from right edge */
+    top: 70%;             /* vertical center */
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+    z-index: 10;
+    opacity: 0.7;
+}
+
+.toggle-password:hover {
+    opacity: 1;
+}
+
+/* Optional: add some padding on the input so icon doesn't overlap text */
+input.pe-5 {
+    padding-right: 2.5rem !important;
+}
+</style>
+ {% endblock %}
+{% block body %}
+<div class="container mt-4">
+
+    <h3>My Profile</h3>
+
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} auto-hide">{{ message }}</div>
+    {% endfor %}
+
+    <div class="row">
+        <div class="col-md-6 card">
+            <div class="card-header">Update Profile</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="update_profile" value="1">
+
+                    <!-- Email (display only) -->
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input
+                            class="form-control"
+                            value="{{ user.email }}"
+                            readonly
+                        >
+                    </div>
+                
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input
+                            name="full_name"
+                            class="form-control"
+                            value="{{ user.full_name }}"
+                            required
+                        >
+                    </div>
+                
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input
+                            name="phone"
+                            class="form-control"
+                            value="{{ user.phone }}"
+                            required
+                        >
+                    </div>
+                
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input
+                            name="department_name"
+                            class="form-control"
+                            list="dept_list"
+                            value="{{ user.department.name }}"
+                            required
+                        >
+                        <datalist id="dept_list">
+                            {% for dept in departments %}
+                                <option value="{{ dept.name }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+                
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input
+                            name="designation_name"
+                            class="form-control"
+                            list="desig_list"
+                            value="{{ user.designation.title }}"
+                            required
+                        >
+                        <datalist id="desig_list">
+                            {% for desig in designations %}
+                                <option value="{{ desig.title }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+                
+                    <button type="submit" class="btn btn-primary mt-2">
+                        Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6 card">
+            <div class="card-header">Change Password</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="change_password">
+
+                    <div class="form-group position-relative">
+    <label>New Password</label>
+    <input
+        type="password"
+        name="password"
+        id="password"
+        class="form-control pe-5"
+    >
+    <span class="toggle-password" onclick="togglePassword('password', this)">👁</span>
+</div>
+
+<div class="form-group position-relative">
+    <label>Confirm Password</label>
+    <input
+        type="password"
+        name="confirm_password"
+        id="confirm_password"
+        class="form-control pe-5"
+    >
+    <span class="toggle-password" onclick="togglePassword('confirm_password', this)">👁</span>
+</div>
+                
+                    <button class="btn btn-warning mt-2">Change Password</button>
+                </form>
+
+            </div>
+        </div>
+    </div> 
+</div>
+{% block extra_js %}
+<script src="{% static 'js/user.js' %}"></script>
+
+{% endblock %}
+{% endblock %}

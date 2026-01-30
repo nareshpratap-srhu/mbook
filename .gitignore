@@ -1,0 +1,13 @@
+# Virtual environment
+venv/
+env/
+
+# Django
+settings.py
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+
+# Environment variables
+.env

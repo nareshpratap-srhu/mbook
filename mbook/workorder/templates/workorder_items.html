@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Workorder Items{% endblock %}
+
+{% block body %}
+<div class="wrapper">
+    <div class="content-wrapper">
+        <section class="content-header">
+            <div class="container-fluid">
+                 <h3>Workorder Items</h3>
+            </div>
+        </section>
+        <section class="content">
+            <div class="container-fluid">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-md-8 d-flex gap-2">
+                                <strong>Workorder No : </strong>
+                                <span> {{ workorder.workorder_no }}</span>
+                            </div>
+                            <div class="col-md-4 d-flex gap-2">
+                                <strong>Workorder Date : </strong>
+                                <span> {{ workorder.workorder_date|date:"d-m-Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-8 d-flex gap-2">
+                                <strong>Name of Work : </strong>
+                                <span> {{ workorder.workorder_name }}</span>
+                            </div>
+                            <div class="col-md-4 d-flex gap-2">
+                                <strong>Vendor : </strong>
+                                <span> {{ workorder.vendor.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Items Table ===== -->
+            <div id="items-table"></div>
+
+            <!-- Optional: Add New Item Button -->
+            <button class="btn btn-success mt-3" type="button" onclick="openWorkOrderItemModal()">
+                Add New Item
+            </button>
+        </section>
+    </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal fade" id="workOrderItemModal" tabindex="-1">
+  <div class="modal-dialog modal-l">
+    <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="workOrderItemModalLabel">Add Items Under Current Workorder</h5> 
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+
+        <div id="form-errors" class="alert alert-danger d-none"></div>
+        <div id="form-success" class="alert alert-success d-none"></div>
+
+        <form id="workOrderItemForm">
+            {% csrf_token %}
+            <input type="hidden" id="workorder_no" name="workorder_no" value="{{ workorder.workorder_no }}">
+            <input type="hidden" name="item_id" id="item_id">
+            <div class="modal-body"> 
+                <div class="row mt-2 align-items-center">
+                    <div class="col-md-3">
+                    <input type="checkbox" name="is_parent" id="is_parent">
+                        <label>Is Parent</label>
+                    </div>
+
+                    <div class="col-md-3">
+                        <input type="checkbox" name="is_child" id="is_child">
+                        <label>Is Child</label>
+                    </div>
+
+                    <div class="col-md-6 d-none" id="parentItemDiv">
+                        <label class="col-form-label">Parent Item</label>
+                        <select name="parent_item_id" id="parent_item_id" class="form-control">
+                            <option value="">-- Select Parent Item --</option>
+                            {% for item in parent_items %}
+                                <option value="{{ item.id }}">{{ item.item_no }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-2 align-items-center">
+                    <label class="col-md-4 col-form-label">S.No</label>
+                    <div class="col-md-8">
+                        <input name="item_no" class="form-control" required>
+                    </div>
+                </div>
+
+                
+                <div class="row mt-2 align-items-center">
+                    <label class="col-md-4 col-form-label">Item Description</label>
+                    <div class="col-md-8">
+                       <textarea name="description" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+
+                <div class="row mt-2 align-items-center">
+                    <label class="col-md-4 col-form-label">Unit</label>
+                    <div class="col-md-8">
+                        <select name="unit" class="form-control" required>
+                            <option value="">-- Select Unit --</option>
+                            {% for unit in units %}
+                                <option value="{{ unit.id}}">{{ unit.abbreviation }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-2 align-items-center">
+                    <label class="col-md-4 col-form-label">Quantity</label>
+                    <div class="col-md-8">
+                       <input type="number" step="0.01" name="quantity" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="row mt-2 align-items-center">
+                    <label class="col-md-4 col-form-label">Rate</label>
+                    <div class="col-md-8">
+                       <input type="number" step="0.01" name="rate" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="row mt-2 align-items-center">
+                    <label class="col-md-4 col-form-label">Amount</label>
+                    <div class="col-md-8">
+                       <input type="number" step="0.01" name="amount" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success" id="submitItemBtn">Add</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">cancel</button>
+            </div>
+
+        </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/tabulator-tables@6.2.1/dist/js/tabulator.min.js"></script>
+<script src="{% static 'js/workorder_items.js' %}"></script>
+<script>
+    // ===== TABLE =====
+var table = new Tabulator("#items-table", {
+        layout: "fitColumns",
+        height: "400px",
+        ajaxURL: "{% url 'workorder:workorder_items_data' workorder.workorder_no %}",
+        placeholder: "No Items Available",
+        columns: [
+            {title: "Item No", field: "item_no", hozAlign: "center"},
+            {title: "Description", field: "description", widthGrow: 3},
+            {title: "Unit", field: "unit_abbr", hozAlign: "center"},
+            {title: "Quantity", field: "quantity", hozAlign: "center"},
+            {title: "Rate", field: "rate", hozAlign: "center", formatter: "money", formatterParams: {precision: 2}},
+            {title: "Total", field: "total", hozAlign: "center", formatter: "money", formatterParams: {precision: 2}},
+            {
+                title: "Action",
+                hozAlign: "center",
+                formatter: function(cell) {
+                    return "<button class='btn btn-sm btn-primary edit-btn'>Edit</button>";
+                },
+                cellClick: function(e, cell) {
+                    let row = cell.getRow().getData();
+                    editItem(row);
+                }
+            }
+        ]
+    });
+</script>
+{% endblock %}
+
